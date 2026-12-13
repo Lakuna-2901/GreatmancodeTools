@@ -45,19 +45,13 @@ public class BukkitLoader extends JavaPlugin implements Loader {
         try {
             Class<?> clazz = Class.forName(mainClass);
             if (Common.class.isAssignableFrom(clazz)) {
-                common = (Common) clazz.newInstance();
+                common = (Common) clazz.getDeclaredConstructor().newInstance();
                 common.onEnable(bukkitCaller, getLogger());
             } else {
                 getLogger().severe("The class " + mainClass + " is invalid!");
                 this.getServer().getPluginManager().disablePlugin(this);
             }
-        } catch (ClassNotFoundException e) {
-            getLogger().log(Level.SEVERE, "Unable to load the main class!", e);
-            this.getServer().getPluginManager().disablePlugin(this);
-        } catch (InstantiationException e) {
-            getLogger().log(Level.SEVERE, "Unable to load the main class!", e);
-            this.getServer().getPluginManager().disablePlugin(this);
-        } catch (IllegalAccessException e) {
+        } catch (ReflectiveOperationException e) {
             getLogger().log(Level.SEVERE, "Unable to load the main class!", e);
             this.getServer().getPluginManager().disablePlugin(this);
         }
@@ -65,7 +59,9 @@ public class BukkitLoader extends JavaPlugin implements Loader {
 
     @Override
     public void onDisable() {
-        common.onDisable();
+        if (common != null) {
+            common.onDisable();
+        }
     }
 
     @Override

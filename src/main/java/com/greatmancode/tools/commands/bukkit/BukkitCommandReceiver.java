@@ -48,7 +48,15 @@ public class BukkitCommandReceiver implements CommandReceiver, CommandExecutor {
                 subCommandValue = args[0];
                 System.arraycopy(args, 1, newArgs, 0, args.length - 1);
             }
-            subCommand.execute(subCommandValue, commandSender.getName(), newArgs);
+            // Paper 1.21.1 port fix: a main command whose only entry is the
+            // "" executor (e.g. Craftconomy3 /pay <player> <amount>) never
+            // matched, because the first argument was always consumed as a
+            // subcommand name. Fall back to the "" executor with full args.
+            if (args.length != 0 && !subCommand.commandExist(subCommandValue) && subCommand.commandExist("")) {
+                subCommand.execute("", commandSender.getName(), args);
+            } else {
+                subCommand.execute(subCommandValue, commandSender.getName(), newArgs);
+            }
             return true;
         }
         return false;
